@@ -66,8 +66,10 @@ func main() {
 		out := strings.Replace(string(swTemplate), "__CACHE_VERSION__", cacheVersion(), 1)
 		w.Write([]byte(out))
 	})
-	http.Handle("/", http.FileServer(http.Dir("web")))
-
+	seoCfg := loadSEOConfig()
+	http.Handle("/robots.txt", robotsHandler(seoCfg))
+	http.Handle("/sitemap.xml", sitemapHandler(seoCfg))
+	http.Handle("/", indexSEOHandler(seoCfg, "web"))
 	http.HandleFunc("/history", func(w http.ResponseWriter, r *http.Request) {
 		messages, err := db.GetRecentMessages(50)
 		if err != nil {
@@ -77,7 +79,6 @@ func main() {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(messages)
 	})
-
 	http.HandleFunc("/subscribe", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
@@ -94,11 +95,9 @@ func main() {
 		}
 		w.WriteHeader(http.StatusCreated)
 	})
-
 	http.HandleFunc("/ws", func(w http.ResponseWriter, r *http.Request) {
 		hub.ServeWS(h, w, r)
 	})
-
 	http.HandleFunc("/admin/login", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
@@ -131,7 +130,6 @@ func main() {
 
 		w.WriteHeader(http.StatusNoContent)
 	})
-
 	http.HandleFunc("/admin/status", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
@@ -142,7 +140,6 @@ func main() {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]bool{"loggedIn": loggedIn})
 	})
-
 	http.HandleFunc("/admin/logout", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
@@ -152,7 +149,6 @@ func main() {
 		clearAdminSession(w, r)
 		w.WriteHeader(http.StatusNoContent)
 	})
-
 	http.HandleFunc("/clear", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
@@ -341,6 +337,7 @@ func clearAdminSession(w http.ResponseWriter, r *http.Request) {
 }
 
 var buildVersion = "dev"
+
 func cacheVersion() string {
-    return "go-chat-" + buildVersion
+	return "go-chat-" + buildVersion
 }
