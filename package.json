@@ -1,15 +1,22 @@
 {
-  "name": "go-chat",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "devDependencies": {
-    "typescript": "^7.0.2"
-  }
+    "name": "go-chat",
+    "version": "1.0.0",
+    "description": "",
+    "main": "index.js",
+    "scripts": {
+        "build": "tsc",
+        "dev": "concurrently -n go,ts -c yellow,cyan \"air\" \"tsc --watch --preserveWatchOutput\"",
+        "dev:go": "air",
+        "dev:ts": "tsc --watch --preserveWatchOutput",
+        "start": "go run ./cmd/server",
+        "start:https": "go run ./cmd/server -dev-https",
+        "test": "echo \"Error: no test specified\" && exit 1"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "devDependencies": {
+        "concurrently": "^10.1.0",
+        "typescript": "^7.0.2"
+    }
 }
