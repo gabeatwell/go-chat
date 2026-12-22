@@ -34,6 +34,30 @@ if (nameForm) {
         await joinChat();
     });
 }
+// ---theme---
+const themeToggle = document.getElementById("themeToggle");
+const THEME_KEY = "chatski_theme";
+function currentTheme() {
+    return document.documentElement.getAttribute("data-theme") === "light"
+        ? "light"
+        : "dark";
+}
+function applyTheme(t) {
+    if (t === "light")
+        document.documentElement.setAttribute("data-theme", "light");
+    else
+        document.documentElement.removeAttribute("data-theme");
+    localStorage.setItem(THEME_KEY, t);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta)
+        meta.setAttribute("content", t === "light" ? "#f3f1ec" : "#242424");
+}
+if (themeToggle) {
+    applyTheme(currentTheme());
+    themeToggle.addEventListener("click", () => {
+        applyTheme(currentTheme() === "light" ? "dark" : "light");
+    });
+}
 // ---------- Halt if critical elements are missing ----------
 if (!messagesDiv ||
     !input ||
@@ -64,7 +88,9 @@ function isIOS() {
 }
 function urlBase64ToArrayBuffer(base64String) {
     const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-    const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+    const base64 = (base64String + padding)
+        .replace(/-/g, "+")
+        .replace(/_/g, "/");
     const rawData = window.atob(base64);
     const buffer = new ArrayBuffer(rawData.length);
     const output = new Uint8Array(buffer);
@@ -131,7 +157,7 @@ async function requestNotifyPermission() {
 function isMacOS() {
     if (isIOS())
         return false;
-    return /Mac/i.test(navigator.userAgent) || navigator.platform === "MacIntel";
+    return (/Mac/i.test(navigator.userAgent) || navigator.platform === "MacIntel");
 }
 function showInstallDirections() {
     // Remove any existing hint
@@ -633,4 +659,8 @@ window.addEventListener("beforeinstallprompt", (e) => {
         await deferredPrompt.userChoice;
         deferredPrompt = null;
     };
+});
+addEventListener("pointermove", (e) => {
+    document.body.style.setProperty("--mx", e.clientX + "px");
+    document.body.style.setProperty("--my", e.clientY + "px");
 });
